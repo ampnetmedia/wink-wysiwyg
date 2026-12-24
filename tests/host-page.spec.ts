@@ -52,22 +52,6 @@ test("a site can add its own button", async ({ page }) => {
   expect(await getHTML(page)).toBe("<p>Adam</p>");
 });
 
-test("Tiptap's Markdown extension reads and writes Markdown", async ({ page }) => {
-  await openEditor(page, () => ({ mentions: true, extensions: [window.Markdown] }));
-  const markdown = await page.evaluate(() => {
-    const { editor } = window.wink;
-    editor.commands.setContent(
-      "## Plan\n\n- **one** for @ada\n- [two](https://example.com)",
-      { contentType: "markdown" },
-    );
-    return editor.getMarkdown();
-  });
-  expect(await getHTML(page)).toContain("<li><p><strong>one</strong> for ");
-  expect(markdown.trim()).toBe(
-    "## Plan\n\n- **one** for @ada\n- [two](https://example.com)",
-  );
-});
-
 test("the single-file build works on a page without a bundler", async ({ page }) => {
   await page.goto("/demo/");
   await page.getByRole("textbox").click();

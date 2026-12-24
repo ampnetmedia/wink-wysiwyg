@@ -4,18 +4,36 @@ import { type ImageUploader, imageFilesIn } from "./upload.js";
 
 export type ImageAlign = "left" | "center" | "right";
 
-export function createImage(uploader: ImageUploader | undefined) {
+/** Keep spaces and brackets from ending the address or description early. */
+function toMarkdown({ src, alt, title }: Record<string, unknown>): string {
+  const address = String(src ?? "");
+  const description = String(alt ?? "").replace(/[\\[\]]/g, "\\$&");
+  const target = /[\s()]/.test(address) ? `<${address}>` : address;
+  const suffix = title ? ` "${String(title).replace(/["\\]/g, "\\$&")}"` : "";
+  return `![${description}](${target}${suffix})`;
+}
+
+export function createImage(
+  uploader: ImageUploader | undefined,
+  /** Markdown cannot store an image's size or alignment. */
+  { hasLayout }: { hasLayout: boolean },
+) {
   return Image.extend({
     addAttributes() {
       return {
         ...this.parent?.(),
-        align: {
-          default: null,
-          parseHTML: (element) => element.getAttribute("data-align"),
-          renderHTML: ({ align }) => (align ? { "data-align": align } : {}),
-        },
+        ...(hasLayout && {
+          align: {
+            default: null,
+            parseHTML: (element: HTMLElement) => element.getAttribute("data-align"),
+            renderHTML: ({ align }: Record<string, unknown>) =>
+              align ? { "data-align": align } : {},
+          },
+        }),
       };
     },
+
+    renderMarkdown: (node) => toMarkdown(node.attrs ?? {}),
 
     addProseMirrorPlugins() {
       const { editor } = this;
@@ -56,7 +74,7 @@ export function createImage(uploader: ImageUploader | undefined) {
   }).configure({
     HTMLAttributes: { class: "wink-image" },
     resize: {
-      enabled: true,
+      enabled: hasLayout,
       directions: ["bottom-right"],
       minWidth: 60,
       minHeight: 40,

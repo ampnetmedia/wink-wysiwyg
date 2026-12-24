@@ -29,6 +29,22 @@ test("the React component is controlled by its value", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test("the React component can hold Markdown", async ({ page }) => {
+  await page.goto("/tests/react-markdown.html");
+  const output = page.getByTestId("output");
+  const textbox = page.getByRole("textbox", { name: "Rich text editor" });
+  await expect(textbox).toContainText("Hello");
+  await expect(output).toHaveText("* Hello", { useInnerText: true });
+
+  await page.getByRole("button", { name: "Source" }).click();
+  const source = page.getByRole("textbox", { name: "Markdown source" });
+  await source.pressSequentially("* First\n");
+  await expect(source).toHaveValue("* First\n* Hello");
+  await page.getByRole("button", { name: "Source" }).click();
+  await expect(textbox.getByRole("listitem")).toHaveCount(2);
+  await expect(output).toContainText("* First");
+});
+
 test("the React component renders on a server", () => {
   const html = renderToString(
     createElement(WinkEditor, { value: "<p>Hi</p>", className: "box" }),

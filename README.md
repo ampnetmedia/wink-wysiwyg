@@ -3,7 +3,8 @@
 A rich text editor that drops into any JavaScript app: plain JavaScript, React,
 Next.js, TanStack Start, or a static page. Built on [Tiptap](https://tiptap.dev).
 
-- Formatting, headings, lists, quotes, code, links and images
+- Formatting, headings, lists, checklists, tables, quotes, code, links and images
+- Stores HTML or Markdown, whichever your site uses
 - @mentions with keyboard-friendly suggestions, and #hashtags
 - Image upload by paste, drop or file picker, through your own function
 - Light, dark and automatic themes, set with CSS variables
@@ -41,9 +42,10 @@ Without a bundler, load the single-file build. Copy `wink.browser.js` and
 
 | Member | What it does |
 | --- | --- |
+| `getValue()` | Current text in the chosen `format`, or `""` when empty |
 | `getHTML()` | Current HTML, or `""` when empty |
 | `getText()`, `getJSON()` | Plain text, or Tiptap JSON |
-| `setContent(content)` | Replace the content without calling `onChange` |
+| `setContent(content)` | Replace the content without calling `onChange`. Undo skips it |
 | `setEditable(boolean)`, `setTheme(theme)`, `focus()` | Change the running editor |
 | `destroy()` | Remove the editor and its listeners |
 | `editor` | The [Tiptap editor](https://tiptap.dev/docs/editor/api/editor), for everything else |
@@ -70,6 +72,24 @@ are read once, when the editor starts. That includes custom toolbar buttons. Cha
 the component's `key` to apply new ones. A `ref` gives you the same object that
 `createWink` returns, and is `null` until the editor has started.
 
+## Markdown
+
+```tsx
+<WinkEditor format="markdown" value={markdown} onChange={setMarkdown} />
+```
+
+With `format: "markdown"`, the starting content, `onChange`, `getValue()` and
+`setContent()` all use Markdown. Wink takes care not to damage existing documents:
+
+- Loading a document does not change it or call `onChange`.
+- An edit rewrites only the block that was edited, such as one paragraph or table.
+- Anything Wink cannot edit, such as an embed, raw HTML or a footnote, is kept as a
+  locked block. Change it in the source view.
+- The toolbar leaves out what Markdown cannot store: underline, alignment and image size.
+
+`getHTML()` still works, but shows locked blocks as code. To publish, render the
+Markdown with your site's own renderer.
+
 ## Options
 
 Every option works in both versions. React uses `value` or `defaultValue` in place of
@@ -77,8 +97,9 @@ Every option works in both versions. React uses `value` or `defaultValue` in pla
 
 | Option | Default | Notes |
 | --- | --- | --- |
-| `content` | `""` | Starting HTML |
-| `onChange(html)` | | Called after each edit |
+| `format` | `"html"` | `"html"` or `"markdown"` |
+| `content` | `""` | Starting text, in the chosen `format` |
+| `onChange(value)` | | Called after each edit, with text in the chosen `format` |
 | `placeholder` | `"Start typing…"` | |
 | `editable` | `true` | |
 | `autofocus` | `false` | |
@@ -115,21 +136,10 @@ toolbar: [
 ```
 
 Built-in items: `heading`, `bold`, `italic`, `underline`, `strike`, `code`,
-`bulletList`, `orderedList`, `quote`, `codeBlock`, `divider`, `alignLeft`,
-`alignCenter`, `alignRight`, `justify`, `link`, `image`, `undo`, `redo`, and `|` for a
-separator. A custom button can also have an `icon` element, `isActive` and `isDisabled`.
-
-### Markdown
-
-Add Tiptap's Markdown extension:
-
-```js
-import { Markdown } from "@tiptap/markdown";
-
-const wink = createWink(element, { extensions: [Markdown] });
-wink.editor.commands.setContent("# Hello", { contentType: "markdown" });
-wink.editor.getMarkdown();
-```
+`bulletList`, `orderedList`, `taskList`, `quote`, `codeBlock`, `divider`, `alignLeft`,
+`alignCenter`, `alignRight`, `justify`, `link`, `image`, `table`, `undo`, `redo`,
+`source`, and `|` for a separator. `source` shows the stored HTML or Markdown in a text
+box. While it is open, change the content with `setContent`, not `wink.editor`. A custom button can also have an `icon` element, `isActive` and `isDisabled`.
 
 ## Styling
 
@@ -159,7 +169,8 @@ Put the HTML in an element with `class="wink-content"` to get the same look.
 **Clean the HTML on your server before you store or show it.** Wink drops scripts that
 are pasted in, but anyone can send your server HTML that never went through Wink. Use a
 sanitizer such as [DOMPurify](https://github.com/cure53/DOMPurify), and allow `class`,
-`style`, `data-handle`, `data-tag` and `data-align`.
+`style`, `data-handle`, `data-tag`, `data-align`, `data-type` and `data-checked`.
+Markdown can hold HTML too, so clean it after rendering.
 
 ## Moving from 0.2
 
@@ -176,7 +187,7 @@ sanitizer such as [DOMPurify](https://github.com/cure53/DOMPurify), and allow `c
 | `onReady` | `ref` |
 | `immediatelyRender`, `hydrationStrategy`, `WInkNoSSR` | Not needed |
 | `WInkRenderer`, `sanitizeHtml` | `class="wink-content"` and your own sanitizer |
-| `exportContent`, `importContent` | `getHTML()`, `getText()`, `getJSON()`, Tiptap's Markdown extension |
+| `exportContent`, `importContent` | `getHTML()`, `getText()`, `getJSON()`, `format: "markdown"` |
 | `useMentions`, `useHashtags`, `useWInkEditor`, `plugins` | `wink.editor` and `extensions` |
 
 Content saved by 0.2 still opens. The package is now ES modules only.
@@ -188,7 +199,7 @@ Needs Node 22 or newer.
 ```bash
 npm install
 npx playwright install chromium
-npm run dev         # demos at /demo/ and /demo/react/, using the last build
+npm run dev         # demos at /demo/, /demo/markdown.html and /demo/react/, using the last build
 npm run build
 npm test            # builds, then runs the browser tests
 npm run lint

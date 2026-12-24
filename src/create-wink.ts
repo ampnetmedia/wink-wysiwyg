@@ -1,16 +1,20 @@
 import { Editor, Extension } from "@tiptap/core";
-import { TextAlign } from "@tiptap/extension-text-align";
+import { TaskItem, TaskList } from "@tiptap/extension-list";
 import { Placeholder } from "@tiptap/extensions";
 import { StarterKit } from "@tiptap/starter-kit";
 import { createElement } from "./dom.js";
+import { createHtmlFormat, readHtml } from "./formats/html-format.js";
+import { createMarkdownFormat } from "./formats/markdown-format.js";
 import { createImage } from "./images/image.js";
 import { openImagePanel } from "./images/image-panel.js";
 import { createImageUploader } from "./images/upload.js";
 import { openLinkPanel } from "./link-panel.js";
 import { createPanel } from "./panel.js";
+import { createSourceView } from "./source-view.js";
 import { createHashtags } from "./tags/hashtags.js";
 import { createMentions } from "./tags/mentions.js";
-import { defaultToolbar } from "./toolbar/items.js";
+import { defaultToolbar, toolbarForMarkdown } from "./toolbar/items.js";
+import { tableTools } from "./toolbar/table-tools.js";
 import { createToolbar } from "./toolbar/toolbar.js";
 import type { Wink, WinkOptions } from "./types.js";
 
@@ -22,14 +26,6 @@ function enabledOptions<Options extends object>(
   return option || undefined;
 }
 
-/**
- * Tiptap keeps an empty paragraph after a closing heading, image or list, so
- * there is somewhere to type. It is not part of what the user wrote.
- */
-function withoutTypingSpace(html: string): string {
-  return html.replace(/(?<!<\/p>)<p><\/p>$/, "");
-}
-
 /** Add a Wink editor inside `element`. */
 export function createWink(element: HTMLElement, options: WinkOptions = {}): Wink {
   const root = createElement("div", "wink");
@@ -37,6 +33,9 @@ export function createWink(element: HTMLElement, options: WinkOptions = {}): Win
   const status = createElement("div", "wink-status", { role: "status" });
   root.append(content, status);
   root.dataset.theme = options.theme ?? "light";
+
+  const isMarkdown = options.format === "markdown";
+  const format = isMarkdown ? createMarkdownFormat() : createHtmlFormat();
 
   const uploader =
     options.onImageUpload &&
@@ -48,7 +47,6 @@ export function createWink(element: HTMLElement, options: WinkOptions = {}): Win
 
   const editor = new Editor({
     element: content,
-    content: options.content ?? "",
     editable: options.editable ?? true,
     autofocus: options.autofocus ?? false,
     // The same rules are in wink.css. Injecting them breaks strict security policies.
@@ -62,15 +60,22 @@ export function createWink(element: HTMLElement, options: WinkOptions = {}): Win
     },
     extensions: [
       StarterKit.configure({
+        // Each format brings its own version of these.
+        paragraph: false,
+        code: false,
+        // Markdown has no underline.
+        ...(isMarkdown ? { underline: false as const } : {}),
         link: {
           openOnClick: false,
           // How links open is up to the site that shows them.
           HTMLAttributes: { target: null, rel: null },
         },
       }),
-      TextAlign.configure({ types: ["heading", "paragraph"] }),
+      TaskList,
+      TaskItem.configure({ nested: true }),
+      ...format.extensions,
       Placeholder.configure({ placeholder: options.placeholder ?? "Start typing…" }),
-      createImage(uploader),
+      createImage(uploader, { hasLayout: !isMarkdown }),
       ...(mentions ? [createMentions(mentions, root)] : []),
       ...(hashtags ? [createHashtags(hashtags)] : []),
       Extension.create({
@@ -84,32 +89,68 @@ export function createWink(element: HTMLElement, options: WinkOptions = {}): Win
       }),
       ...(options.extensions ?? []),
     ],
-    onUpdate: () => options.onChange?.(wink.getHTML()),
+    onUpdate: () => options.onChange?.(wink.getValue()),
+  });
+
+  format.write(editor, options.content ?? "", { undoable: false });
+
+  const source = createSourceView(root, {
+    label: isMarkdown ? "Markdown source" : "HTML source",
+    read: () => format.read(editor),
+    apply: (text) => {
+      format.write(editor, text, { undoable: true });
+      // The editor may tidy the text, so the site needs the final version.
+      if (format.read(editor) !== text) options.onChange?.(format.read(editor));
+    },
+    onInput: () => options.onChange?.(source.value),
+    onToggle: () => {
+      refreshToolbars.forEach((refresh) => refresh());
+      wink.focus();
+    },
   });
 
   const panel = createPanel(root, () => editor.commands.focus());
   const dialogs = {
     openLink: () => openLinkPanel(editor, panel),
     openImage: () => openImagePanel(editor, panel, uploader),
+    toggleSource: () => {
+      // The image still has to land in the editor.
+      if (uploader?.isUploading) return;
+      panel.close();
+      source.toggle();
+    },
+    isSourceOpen: () => source.isOpen,
   };
 
   const wink: Wink = {
     editor,
-    getHTML: () => (editor.isEmpty ? "" : withoutTypingSpace(editor.getHTML())),
+    getValue: () => (source.isOpen ? source.value : format.read(editor)),
+    getHTML: () => readHtml(editor),
     getText: () => editor.getText(),
     getJSON: () => editor.getJSON(),
     setContent: (newContent) => {
-      editor.commands.setContent(newContent, { emitUpdate: false });
+      if (typeof newContent === "string") {
+        format.write(editor, newContent, { undoable: false });
+      } else {
+        editor
+          .chain()
+          .setMeta("addToHistory", false)
+          .setContent(newContent, { emitUpdate: false })
+          .run();
+      }
+      if (source.isOpen) source.value = format.read(editor);
     },
     setEditable: (editable) => {
       editor.setEditable(editable, false);
+      source.setEditable(editable);
       root.dataset.editable = String(editable);
     },
     setTheme: (theme) => {
       root.dataset.theme = theme;
     },
     focus: () => {
-      editor.commands.focus();
+      if (source.isOpen) source.focus();
+      else editor.commands.focus();
     },
     destroy: () => {
       editor.destroy();
@@ -117,9 +158,25 @@ export function createWink(element: HTMLElement, options: WinkOptions = {}): Win
     },
   };
 
-  root.dataset.editable = String(editor.isEditable);
+  wink.setEditable(editor.isEditable);
+  const refreshToolbars: (() => void)[] = [];
   if (options.toolbar !== false) {
-    root.prepend(createToolbar(wink, options.toolbar ?? defaultToolbar, dialogs));
+    const items = options.toolbar ?? defaultToolbar;
+    const main = createToolbar({
+      wink,
+      dialogs,
+      label: "Formatting",
+      items: isMarkdown ? toolbarForMarkdown(items) : items,
+    });
+    const table = createToolbar({
+      wink,
+      dialogs,
+      label: "Table",
+      items: tableTools,
+      isShown: () => !source.isOpen && editor.isActive("table"),
+    });
+    refreshToolbars.push(main.refresh, table.refresh);
+    root.prepend(main.element, table.element);
   }
   element.append(root);
   return wink;

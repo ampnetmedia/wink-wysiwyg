@@ -13,6 +13,15 @@ interface Control {
   refresh: () => void;
 }
 
+export interface ToolbarConfig {
+  wink: Wink;
+  items: readonly ToolbarItem[];
+  dialogs: ToolbarDialogs;
+  /** Name read out by screen readers. */
+  label: string;
+  isShown?: () => boolean;
+}
+
 const headingLevels = [1, 2, 3, 4, 5, 6] as const;
 
 function describeShortcut(shortcut: string): string {
@@ -28,7 +37,7 @@ function createButton(config: {
   icon?: Element;
   run: () => void;
   isActive?: () => boolean;
-  isDisabled?: () => boolean;
+  isDisabled: () => boolean;
 }): Control {
   const { label, tooltip, icon, run, isActive, isDisabled } = config;
   const element = createElement("button", "wink-button", {
@@ -46,7 +55,7 @@ function createButton(config: {
   // Pressing a button must not take the selection away from the editor.
   element.addEventListener("mousedown", (event) => event.preventDefault());
   element.addEventListener("click", () => {
-    if (!isDisabled?.()) run();
+    if (!isDisabled()) run();
   });
 
   return {
@@ -54,12 +63,12 @@ function createButton(config: {
     refresh() {
       if (isActive) element.setAttribute("aria-pressed", String(isActive()));
       // Not `disabled`: that would drop keyboard focus when Undo runs out.
-      if (isDisabled) element.setAttribute("aria-disabled", String(isDisabled()));
+      element.setAttribute("aria-disabled", String(isDisabled()));
     },
   };
 }
 
-function createHeadingSelect({ editor }: Wink): Control {
+function createHeadingSelect({ editor }: Wink, isDisabled: () => boolean): Control {
   const element = createElement("select", "wink-select", {
     "aria-label": "Text style",
   });
@@ -82,6 +91,7 @@ function createHeadingSelect({ editor }: Wink): Control {
         editor.isActive("heading", { level: option }),
       );
       element.value = String(level ?? 0);
+      element.disabled = isDisabled();
     },
   };
 }
@@ -91,7 +101,8 @@ function createControl(
   wink: Wink,
   dialogs: ToolbarDialogs,
 ): Control {
-  if (item === "heading") return createHeadingSelect(wink);
+  const { isSourceOpen } = dialogs;
+  if (item === "heading") return createHeadingSelect(wink, isSourceOpen);
 
   if (typeof item === "string") {
     const button: BuiltInButton = builtInButtons[item];
@@ -103,8 +114,9 @@ function createControl(
         : button.label,
       icon: createIcon(button.icon, { width: 18, height: 18 }),
       run: () => button.run(editor, dialogs),
-      isActive: button.isActive && (() => button.isActive!(editor)),
-      isDisabled: button.isDisabled && (() => button.isDisabled!(editor)),
+      isActive: button.isActive && (() => button.isActive!(editor, dialogs)),
+      isDisabled: () =>
+        item !== "source" && (isSourceOpen() || Boolean(button.isDisabled?.(editor))),
     });
   }
 
@@ -114,7 +126,7 @@ function createControl(
     icon: item.icon?.cloneNode(true) as Element | undefined,
     run: () => item.run(wink),
     isActive: item.isActive && (() => item.isActive!(wink)),
-    isDisabled: item.isDisabled && (() => item.isDisabled!(wink)),
+    isDisabled: () => isSourceOpen() || Boolean(item.isDisabled?.(wink)),
   });
 }
 
@@ -143,14 +155,11 @@ function addArrowKeys(toolbar: HTMLElement, controls: HTMLElement[]): void {
   });
 }
 
-export function createToolbar(
-  wink: Wink,
-  items: readonly ToolbarItem[],
-  dialogs: ToolbarDialogs,
-): HTMLElement {
+export function createToolbar(config: ToolbarConfig): Control {
+  const { wink, items, dialogs, label, isShown = () => true } = config;
   const toolbar = createElement("div", "wink-toolbar", {
     role: "toolbar",
-    "aria-label": "Formatting",
+    "aria-label": label,
   });
   const controls: Control[] = [];
 
@@ -164,12 +173,15 @@ export function createToolbar(
     }
   }
 
-  const refresh = () => controls.forEach((control) => control.refresh());
+  const refresh = () => {
+    toolbar.hidden = !isShown();
+    controls.forEach((control) => control.refresh());
+  };
   refresh();
   wink.editor.on("transaction", refresh);
   addArrowKeys(
     toolbar,
     controls.map(({ element }) => element),
   );
-  return toolbar;
+  return { element: toolbar, refresh };
 }

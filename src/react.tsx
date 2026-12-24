@@ -7,9 +7,9 @@ import type { Wink, WinkOptions } from "./types.js";
 export type { Wink, WinkOptions };
 
 export interface WinkEditorProps extends Omit<WinkOptions, "content"> {
-  /** Current HTML. Pair it with `onChange`, as with a React input. */
+  /** Current text, in the chosen `format`. Pair it with `onChange`, as with a React input. */
   value?: string;
-  /** Starting HTML, when you do not need to control the value. */
+  /** Starting text, when you do not need to control the value. */
   defaultValue?: string;
   className?: string;
 }
@@ -41,7 +41,7 @@ export const WinkEditor = forwardRef<Wink | null, WinkEditorProps>(
       const instance = createWink(host.current, {
         ...options,
         content: value ?? defaultValue,
-        onChange: (html) => latest.current.onChange?.(html),
+        onChange: (newValue) => latest.current.onChange?.(newValue),
         onImageUpload:
           onImageUpload &&
           ((file) => (latest.current.onImageUpload ?? onImageUpload)(file)),
@@ -72,7 +72,7 @@ export const WinkEditor = forwardRef<Wink | null, WinkEditorProps>(
     useImperativeHandle<Wink | null, Wink | null>(ref, () => wink, [wink]);
 
     useEffect(() => {
-      if (wink && value !== undefined && value !== wink.getHTML()) {
+      if (wink && value !== undefined && value !== wink.getValue()) {
         wink.setContent(value);
       }
     }, [wink, value]);

@@ -48,6 +48,12 @@
   background: var(--_surface);
 }
 
+.wink-toolbar + .wink-toolbar {
+  border-radius: 0;
+}
+
+.wink :is(.wink-toolbar, .wink-source)[hidden],
+.wink[data-view="source"] .wink-content,
 .wink[data-editable="false"] :is(.wink-toolbar, .wink-panel) {
   display: none;
 }
@@ -253,6 +259,24 @@
   outline: none;
 }
 
+.wink-source {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: max(var(--wink-min-height, 160px), 320px);
+  max-height: var(--wink-max-height, none);
+  margin: 0;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 0 0 var(--_radius) var(--_radius);
+  outline: none;
+  background: var(--_background);
+  color: var(--_text);
+  /* Smaller text makes iPhones zoom in on focus. */
+  font: 16px/1.6 ui-monospace, Menlo, Consolas, monospace;
+  resize: vertical;
+}
+
 .wink-content :where(p, ul, ol, blockquote, pre, h1, h2, h3, h4, h5, h6, hr) {
   margin: 0 0 0.75em;
 }
@@ -289,6 +313,46 @@
 }
 
 .wink-content :where(li > p) {
+  margin: 0;
+}
+
+.wink-content :where(ul[data-type="taskList"]) {
+  padding-left: 0;
+  list-style: none;
+}
+
+.wink-content :where(ul[data-type="taskList"] > li) {
+  display: flex;
+  gap: 0.5em;
+}
+
+.wink-content :where(ul[data-type="taskList"] > li > div) {
+  flex: 1;
+  min-width: 0;
+}
+
+.wink-content :where(ul[data-type="taskList"] p) {
+  margin: 0;
+}
+
+.wink-content :where(table) {
+  width: 100%;
+  margin: 0 0 0.75em;
+  border-collapse: collapse;
+}
+
+.wink-content :where(th, td) {
+  padding: 0.4em 0.6em;
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  text-align: left;
+  vertical-align: top;
+}
+
+.wink-content :where(th) {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+
+.wink-content :where(th > p, td > p) {
   margin: 0;
 }
 
@@ -378,6 +442,27 @@
   height: 0;
   color: var(--_muted);
   pointer-events: none;
+}
+
+.wink .ProseMirror .selectedCell {
+  background: color-mix(in srgb, var(--_accent) 16%, transparent);
+}
+
+.wink .ProseMirror .wink-locked {
+  border: 1px dashed var(--_border);
+  white-space: pre-wrap;
+}
+
+.wink .ProseMirror .wink-locked::before {
+  content: "Kept as it is. Edit it in the source view.";
+  display: block;
+  margin-bottom: 0.5em;
+  color: var(--_muted);
+  font: 13px/1.4 var(--wink-font, system-ui, sans-serif);
+}
+
+.wink .ProseMirror .wink-locked.ProseMirror-selectednode {
+  outline: 2px solid var(--_accent);
 }
 
 .wink .ProseMirror [data-resize-container] {
