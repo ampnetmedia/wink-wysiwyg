@@ -1,11 +1,9 @@
 import { expect, type Page } from "@playwright/test";
-import type { Markdown } from "@tiptap/markdown";
 import type { createWink, Wink, WinkOptions } from "../src/index.js";
 
 declare global {
   interface Window {
     createWink: typeof createWink;
-    Markdown: typeof Markdown;
     wink: Wink;
     /** Whatever a test wants to record from callbacks. */
     calls: unknown[];
@@ -30,6 +28,10 @@ export async function openEditor(
 
 export function getHTML(page: Page): Promise<string> {
   return page.evaluate(() => window.wink.getHTML());
+}
+
+export function getValue(page: Page): Promise<string> {
+  return page.evaluate(() => window.wink.getValue());
 }
 
 export function getCalls(page: Page): Promise<unknown[]> {

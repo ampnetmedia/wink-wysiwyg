@@ -1,4 +1,5 @@
 import type { AnyExtension, Editor, JSONContent } from "@tiptap/core";
+import type { ContentFormat } from "./formats/document-format.js";
 import type { UploadImage } from "./images/upload.js";
 import type { HashtagOptions } from "./tags/hashtags.js";
 import type { MentionOptions } from "./tags/mentions.js";
@@ -7,7 +8,12 @@ import type { ToolbarItem } from "./toolbar/items.js";
 export type WinkTheme = "light" | "dark" | "auto";
 
 export interface WinkOptions {
-  /** Starting HTML. */
+  /**
+   * What your site stores. With "markdown", the toolbar only offers what Markdown can
+   * hold, and anything Wink cannot edit is kept as a locked block. Default: "html".
+   */
+  format?: ContentFormat;
+  /** Starting text, in the chosen `format`. */
   content?: string;
   placeholder?: string;
   editable?: boolean;
@@ -26,18 +32,20 @@ export interface WinkOptions {
   onImageUpload?: UploadImage;
   /** Extra Tiptap extensions. */
   extensions?: AnyExtension[];
-  /** Called with the new HTML after each edit by the user. */
-  onChange?: (html: string) => void;
+  /** Called after each edit by the user, with the new text in the chosen `format`. */
+  onChange?: (value: string) => void;
 }
 
 export interface Wink {
   /** The underlying Tiptap editor, for anything Wink does not cover. */
   readonly editor: Editor;
+  /** Current text in the chosen `format`, or an empty string when there is none. */
+  getValue(): string;
   /** Current HTML, or an empty string when there is no content. */
   getHTML(): string;
   getText(): string;
   getJSON(): JSONContent;
-  /** Replace the content. Does not call `onChange`. */
+  /** Replace the content, using the chosen `format`. Does not call `onChange`, and Undo skips it. */
   setContent(content: string | JSONContent): void;
   setEditable(editable: boolean): void;
   setTheme(theme: WinkTheme): void;

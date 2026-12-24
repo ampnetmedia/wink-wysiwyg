@@ -8,13 +8,16 @@ import {
   type IconNode,
   Image,
   Italic,
+  FileCode,
   Link,
   List,
+  ListChecks,
   ListOrdered,
   Minus,
   Redo,
   SquareCode,
   Strikethrough,
+  Table,
   TextQuote,
   Underline,
   Undo,
@@ -37,13 +40,15 @@ export interface BuiltInButton {
   /** Shown in the tooltip. "Mod" is Cmd on a Mac and Ctrl elsewhere. */
   shortcut?: string;
   run: (editor: Editor, dialogs: ToolbarDialogs) => void;
-  isActive?: (editor: Editor) => boolean;
+  isActive?: (editor: Editor, dialogs: ToolbarDialogs) => boolean;
   isDisabled?: (editor: Editor) => boolean;
 }
 
 export interface ToolbarDialogs {
   openLink: () => void;
   openImage: () => void;
+  toggleSource: () => void;
+  isSourceOpen: () => boolean;
 }
 
 function alignButton(
@@ -118,6 +123,13 @@ export const builtInButtons = {
     run: (editor) => editor.chain().focus().toggleOrderedList().run(),
     isActive: (editor) => editor.isActive("orderedList"),
   },
+  taskList: {
+    label: "Checklist",
+    icon: ListChecks,
+    shortcut: "Mod+Shift+9",
+    run: (editor) => editor.chain().focus().toggleTaskList().run(),
+    isActive: (editor) => editor.isActive("taskList"),
+  },
   quote: {
     label: "Quote",
     icon: TextQuote,
@@ -160,6 +172,20 @@ export const builtInButtons = {
     run: (_editor, dialogs) => dialogs.openImage(),
     isActive: (editor) => editor.isActive("image"),
   },
+  table: {
+    label: "Table",
+    icon: Table,
+    run: (editor) =>
+      editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run(),
+    isActive: (editor) => editor.isActive("table"),
+    isDisabled: (editor) => editor.isActive("table"),
+  },
+  source: {
+    label: "Source",
+    icon: FileCode,
+    run: (_editor, dialogs) => dialogs.toggleSource(),
+    isActive: (_editor, dialogs) => dialogs.isSourceOpen(),
+  },
   undo: {
     label: "Undo",
     icon: Undo,
@@ -191,6 +217,7 @@ export const defaultToolbar: readonly ToolbarItem[] = [
   "|",
   "bulletList",
   "orderedList",
+  "taskList",
   "quote",
   "codeBlock",
   "|",
@@ -200,7 +227,28 @@ export const defaultToolbar: readonly ToolbarItem[] = [
   "|",
   "link",
   "image",
+  "table",
   "|",
   "undo",
   "redo",
+  "|",
+  "source",
 ];
+
+const notInMarkdown = new Set<ToolbarItem>([
+  "underline",
+  "alignLeft",
+  "alignCenter",
+  "alignRight",
+  "justify",
+]);
+
+/** Leave out what Markdown cannot store, and any separator that is left alone. */
+export function toolbarForMarkdown(items: readonly ToolbarItem[]): ToolbarItem[] {
+  return items
+    .filter((item) => !notInMarkdown.has(item))
+    .filter((item, index, kept) => {
+      const next = kept[index + 1];
+      return item !== "|" || (index > 0 && next !== undefined && next !== "|");
+    });
+}

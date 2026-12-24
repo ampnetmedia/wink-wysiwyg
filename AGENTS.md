@@ -8,6 +8,7 @@ This repo is public: nothing private goes in it.
 - `src/create-wink.ts`: the core. Plain TypeScript on Tiptap, with no framework.
 - `src/react.tsx`: a thin wrapper. Behavior belongs in the core, never here.
 - `src/toolbar/`, `src/tags/` (mentions and hashtags), `src/images/`
+- `src/formats/`: how the document is read and stored, as HTML or Markdown
 - `src/wink.css`: plain CSS, copied to `dist/` as is
 - `demo/`, `tests/`: both load the built package
 
@@ -21,6 +22,8 @@ Type checking reads `dist/`, so build first.
 - Let Tiptap handle keys, paste, copy and focus. Wink 0.2 added its own listeners on top,
   and every action ran twice.
 - Never dispatch a transaction from an update handler. Use `appendTransaction`, or undo breaks.
+- Markdown mode must never lose content. A block that does not survive a round trip is
+  locked, and an untouched block is saved exactly as it was written.
 - Scope every CSS rule to a `wink-` class. No resets and no Tailwind.
 - Importing the package must not touch `window` or `document`, so it can load on a server.
 - Fix a bug with a browser test that fails first. Test through `createWink` or `WinkEditor`.
