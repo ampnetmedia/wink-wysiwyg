@@ -17,6 +17,7 @@ import { defaultToolbar, toolbarForMarkdown } from "./toolbar/items.js";
 import { tableTools } from "./toolbar/table-tools.js";
 import { createToolbar } from "./toolbar/toolbar.js";
 import type { Wink, WinkOptions } from "./types.js";
+import { followVisibleArea } from "./visible-area.js";
 
 /** Turn `true` into default options, and `false` or nothing into `undefined`. */
 function enabledOptions<Options extends object>(
@@ -29,9 +30,11 @@ function enabledOptions<Options extends object>(
 /** Add a Wink editor inside `element`. */
 export function createWink(element: HTMLElement, options: WinkOptions = {}): Wink {
   const root = createElement("div", "wink");
+  // The toolbars and the link panel share a box, so they stay in view together.
+  const tools = createElement("div", "wink-tools");
   const content = createElement("div", "wink-content");
   const status = createElement("div", "wink-status", { role: "status" });
-  root.append(content, status);
+  root.append(tools, content, status);
   root.dataset.theme = options.theme ?? "light";
 
   const isMarkdown = options.format === "markdown";
@@ -109,7 +112,7 @@ export function createWink(element: HTMLElement, options: WinkOptions = {}): Win
     },
   });
 
-  const panel = createPanel(root, () => editor.commands.focus());
+  const panel = createPanel(tools, () => editor.commands.focus());
   const dialogs = {
     openLink: () => openLinkPanel(editor, panel),
     openImage: () => openImagePanel(editor, panel, uploader),
@@ -153,6 +156,7 @@ export function createWink(element: HTMLElement, options: WinkOptions = {}): Win
       else editor.commands.focus();
     },
     destroy: () => {
+      stopFollowing();
       editor.destroy();
       root.remove();
     },
@@ -176,8 +180,9 @@ export function createWink(element: HTMLElement, options: WinkOptions = {}): Win
       isShown: () => !source.isOpen && editor.isActive("table"),
     });
     refreshToolbars.push(main.refresh, table.refresh);
-    root.prepend(main.element, table.element);
+    tools.prepend(main.element, table.element);
   }
+  const stopFollowing = followVisibleArea(root);
   element.append(root);
   return wink;
 }

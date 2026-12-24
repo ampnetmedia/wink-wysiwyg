@@ -12,6 +12,7 @@
   --_border: var(--wink-border, light-dark(#d5d9e0, #3b3e46));
   --_error: var(--wink-error, light-dark(#b42318, #ff9b91));
   --_radius: var(--wink-radius, 8px);
+  --_shadow: color-mix(in srgb, var(--_text) 18%, transparent);
 
   position: relative;
   box-sizing: border-box;
@@ -115,6 +116,60 @@
   height: 20px;
   margin: 0 5px;
   background: var(--_border);
+}
+
+/*
+ * Phones and tablets: one row that scrolls sideways, stays in view, and has buttons
+ * big enough to tap.
+ */
+@media (pointer: coarse) {
+  .wink-tools {
+    position: sticky;
+    /* --_visible-top comes from visible-area.ts. */
+    top: max(var(--wink-toolbar-top, 0px), var(--_visible-top, 0px));
+    z-index: 1;
+    border-radius: calc(var(--_radius) - 1px) calc(var(--_radius) - 1px) 0 0;
+    background: var(--_surface);
+  }
+
+  .wink-toolbar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    /* A shadow at each end that has more buttons. The first two layers hide it. */
+    background:
+      linear-gradient(to right, var(--_surface) 40%, transparent) left / 40px 100% local,
+      linear-gradient(to left, var(--_surface) 40%, transparent) right / 40px 100% local,
+      linear-gradient(to right, var(--_shadow), transparent) left / 14px 100% scroll,
+      linear-gradient(to left, var(--_shadow), transparent) right / 14px 100% scroll,
+      var(--_surface);
+    background-repeat: no-repeat;
+  }
+
+  .wink-toolbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .wink-toolbar > * {
+    flex: none;
+  }
+
+  .wink-button,
+  .wink-select,
+  .wink-panel-button,
+  .wink .wink-panel-input {
+    height: 44px;
+  }
+
+  .wink-button {
+    min-width: 44px;
+  }
+
+  .wink-select {
+    /* Smaller text makes iPhones zoom in on focus. */
+    font-size: 16px;
+  }
 }
 
 /* Link and image panel */

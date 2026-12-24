@@ -15,7 +15,8 @@ This repo is public: nothing private goes in it.
 ## Commands
 
 `npm run build`, `npm test` (builds first), `npm run lint`, `npm run type-check`.
-Type checking reads `dist/`, so build first.
+Type checking reads `dist/`, so build first. Restart `npm run dev` after a build: Vite does
+not notice changes in `dist/`.
 
 ## Rules
 
@@ -24,6 +25,8 @@ Type checking reads `dist/`, so build first.
 - Never dispatch a transaction from an update handler. Use `appendTransaction`, or undo breaks.
 - Markdown mode must never lose content. A block that does not survive a round trip is
   locked, and an untouched block is saved exactly as it was written.
+- Check changes to the toolbar or focus in iPhone Safari with the keyboard open. It moves the
+  page in a way Chromium does not.
 - Scope every CSS rule to a `wink-` class. No resets and no Tailwind.
 - Importing the package must not touch `window` or `document`, so it can load on a server.
 - Fix a bug with a browser test that fails first. Test through `createWink` or `WinkEditor`.
