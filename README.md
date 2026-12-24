@@ -159,8 +159,12 @@ Set any of these on `.wink` or a parent:
   --wink-min-height: 160px;
   --wink-max-height: none;
   --wink-z-index: 50; /* mention list */
+  --wink-toolbar-top: 0px; /* the height of your own fixed header, on touch screens */
 }
 ```
+
+On phones and tablets, the toolbar is one row that scrolls sideways and stays in view
+while you write. It cannot stay in view if an element around the editor has `overflow: hidden`.
 
 ## Showing saved content
 

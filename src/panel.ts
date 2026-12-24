@@ -27,7 +27,7 @@ export interface Panel {
  *
  * It is not a <form> because Wink often sits inside one, and forms cannot nest.
  */
-export function createPanel(root: HTMLElement, onClose: () => void): Panel {
+export function createPanel(container: HTMLElement, onClose: () => void): Panel {
   let panel: HTMLElement | undefined;
 
   function close() {
@@ -103,7 +103,7 @@ export function createPanel(root: HTMLElement, onClose: () => void): Panel {
         }
       });
 
-      root.querySelector(".wink-content")?.before(current);
+      container.append(current);
       inputs[0]?.focus();
       inputs[0]?.select();
     },
