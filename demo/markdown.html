@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Wink with Markdown</title>
+    <link rel="stylesheet" href="/dist/wink.css" />
+    <style>
+      body {
+        max-width: 760px;
+        margin: 40px auto;
+        padding: 0 16px;
+        font-family: system-ui, sans-serif;
+      }
+      pre {
+        white-space: pre-wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Wink with Markdown</h1>
+    <div id="editor"></div>
+    <h2>Markdown</h2>
+    <pre id="output"></pre>
+
+    <script type="module">
+      import { createWink } from "/dist/wink.browser.js";
+
+      const output = document.querySelector("#output");
+      const wink = createWink(document.querySelector("#editor"), {
+        format: "markdown",
+        theme: "auto",
+        content: `## Trip notes
+
+Edit this, then look at the **Markdown** below. Only the block you touch changes.
+
+| Stop | Minutes |
+| --- | ---: |
+| Uptown | 4 |
+| Downtown | 9 |
+
+- [x] Buy a pass
+- [ ] Take photos
+
+<iframe src="https://example.com/map"></iframe>
+`,
+        onChange: (markdown) => {
+          output.textContent = markdown;
+        },
+      });
+      output.textContent = wink.getValue();
+    </script>
+  </body>
+</html>

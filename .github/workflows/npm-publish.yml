@@ -26,7 +26,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "18"
+          node-version: "22"
           registry-url: "https://registry.npmjs.org"
           cache: "npm"
           cache-dependency-path: "package-lock.json"
@@ -87,19 +87,14 @@ jobs:
 
             ### Usage
             ```tsx
-            import { WInkEditor } from "@ampnet/wink-wysiwyg";
-            import "@ampnet/wink-wysiwyg/dist/index.css";
+            import { WinkEditor } from "@ampnet/wink-wysiwyg/react";
+            import "@ampnet/wink-wysiwyg/style.css";
 
-            <WInkEditor
-              content={content}
-              onChange={setContent}
-              enableMentions={true}
-              enableHashtags={true}
-            />
+            <WinkEditor value={html} onChange={setHtml} />
             ```
 
             ### Package Details
             - **NPM**: https://www.npmjs.com/package/@ampnet/wink-wysiwyg
-            - **Documentation**: https://github.com/ampnet-media/wink-wysiwyg#readme
+            - **Documentation**: https://github.com/ampnetmedia/wink-wysiwyg#readme
           draft: false
           prerelease: false

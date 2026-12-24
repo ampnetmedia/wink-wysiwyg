@@ -1,0 +1,537 @@
+/*
+ * Every rule is scoped to a wink- class, so nothing here touches the host page.
+ * Set the --wink-* variables on .wink, or any parent, to match your site.
+ */
+
+.wink {
+  --_accent: var(--wink-accent, light-dark(#1d4ed8, #93b4ff));
+  --_background: var(--wink-background, light-dark(#ffffff, #18191c));
+  --_surface: var(--wink-surface, light-dark(#f6f7f9, #222327));
+  --_text: var(--wink-text, light-dark(#1a1c21, #eceef2));
+  --_muted: var(--wink-muted, light-dark(#5d6470, #a3a9b5));
+  --_border: var(--wink-border, light-dark(#d5d9e0, #3b3e46));
+  --_error: var(--wink-error, light-dark(#b42318, #ff9b91));
+  --_radius: var(--wink-radius, 8px);
+
+  position: relative;
+  box-sizing: border-box;
+  border: 1px solid var(--_border);
+  border-radius: var(--_radius);
+  background: var(--_background);
+  color: var(--_text);
+  font-family: var(--wink-font, inherit);
+  color-scheme: light;
+}
+
+.wink[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+.wink[data-theme="auto"] {
+  color-scheme: light dark;
+}
+
+.wink:focus-within {
+  border-color: var(--_accent);
+}
+
+/* Toolbar */
+
+.wink-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  padding: 6px;
+  border-bottom: 1px solid var(--_border);
+  border-radius: calc(var(--_radius) - 1px) calc(var(--_radius) - 1px) 0 0;
+  background: var(--_surface);
+}
+
+.wink-toolbar + .wink-toolbar {
+  border-radius: 0;
+}
+
+.wink :is(.wink-toolbar, .wink-source)[hidden],
+.wink[data-view="source"] .wink-content,
+.wink[data-editable="false"] :is(.wink-toolbar, .wink-panel) {
+  display: none;
+}
+
+.wink-button,
+.wink-select,
+.wink-panel-button {
+  box-sizing: border-box;
+  height: 34px;
+  margin: 0;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--_text);
+  font: 500 14px/1 var(--wink-font, inherit);
+  cursor: pointer;
+}
+
+.wink-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  padding: 0 7px;
+}
+
+.wink-button svg {
+  flex: none;
+}
+
+.wink-select {
+  padding: 0 6px;
+  background: var(--_background);
+  border-color: var(--_border);
+}
+
+.wink-button:hover,
+.wink-panel-button:hover {
+  background: color-mix(in srgb, var(--_text) 9%, transparent);
+}
+
+.wink-button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--_accent) 16%, transparent);
+  color: var(--_accent);
+}
+
+.wink-button[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.wink :is(.wink-button, .wink-select, .wink-panel-button, .wink-panel-input):focus-visible {
+  outline: 2px solid var(--_accent);
+  outline-offset: 1px;
+}
+
+.wink-separator {
+  width: 1px;
+  height: 20px;
+  margin: 0 5px;
+  background: var(--_border);
+}
+
+/* Link and image panel */
+
+.wink-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 10px;
+  border-bottom: 1px solid var(--_border);
+  background: var(--_surface);
+}
+
+.wink-panel-field {
+  flex: 1 1 200px;
+}
+
+.wink-panel-label {
+  display: block;
+  margin: 0 0 4px;
+  color: var(--_muted);
+  font-size: 13px;
+}
+
+.wink-panel-input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 34px;
+  margin: 0;
+  padding: 0 9px;
+  border: 1px solid var(--_border);
+  border-radius: 5px;
+  background: var(--_background);
+  color: var(--_text);
+  font: inherit;
+  /* Smaller text makes iPhones zoom in on focus. */
+  font-size: 16px;
+}
+
+.wink-panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.wink-panel-button {
+  padding: 0 12px;
+  border-color: var(--_border);
+}
+
+.wink-panel-submit {
+  border-color: var(--_accent);
+  color: var(--_accent);
+}
+
+.wink-panel-error {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--_error);
+  font-size: 14px;
+}
+
+.wink-panel-error:empty {
+  display: none;
+}
+
+.wink-status {
+  padding: 6px 16px;
+  border-top: 1px solid var(--_border);
+  color: var(--_muted);
+  font-size: 14px;
+}
+
+/* Kept in the page, but out of sight, so screen readers announce changes. */
+.wink-status:empty {
+  position: absolute;
+  padding: 0;
+  border: 0;
+}
+
+/* Mention suggestions */
+
+.wink-suggestions {
+  z-index: var(--wink-z-index, 50);
+  box-sizing: border-box;
+  min-width: 180px;
+  max-height: 260px;
+  overflow-y: auto;
+  padding: 4px;
+  border: 1px solid var(--_border);
+  border-radius: var(--_radius);
+  background: var(--_background);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.16);
+}
+
+.wink-suggestions[hidden] {
+  display: none;
+}
+
+.wink-suggestion {
+  display: flex;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 5px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.wink-suggestion:hover {
+  background: color-mix(in srgb, var(--_text) 7%, transparent);
+}
+
+.wink-suggestion[aria-selected="true"] {
+  background: color-mix(in srgb, var(--_accent) 16%, transparent);
+}
+
+.wink-suggestion-handle {
+  font-weight: 600;
+}
+
+.wink-suggestion-label {
+  color: var(--_muted);
+}
+
+/*
+ * Written content. Put class="wink-content" on your own element to show saved
+ * HTML the same way. :where() keeps these rules easy to override.
+ */
+
+.wink-content {
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+.wink .wink-content > .ProseMirror {
+  box-sizing: border-box;
+  min-height: var(--wink-min-height, 160px);
+  max-height: var(--wink-max-height, none);
+  overflow-y: auto;
+  padding: 14px 16px;
+  outline: none;
+}
+
+.wink-source {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: max(var(--wink-min-height, 160px), 320px);
+  max-height: var(--wink-max-height, none);
+  margin: 0;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 0 0 var(--_radius) var(--_radius);
+  outline: none;
+  background: var(--_background);
+  color: var(--_text);
+  /* Smaller text makes iPhones zoom in on focus. */
+  font: 16px/1.6 ui-monospace, Menlo, Consolas, monospace;
+  resize: vertical;
+}
+
+.wink-content :where(p, ul, ol, blockquote, pre, h1, h2, h3, h4, h5, h6, hr) {
+  margin: 0 0 0.75em;
+}
+
+.wink-content :where(h1, h2, h3, h4, h5, h6) {
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.wink-content :where(h1) {
+  font-size: 1.8em;
+}
+
+.wink-content :where(h2) {
+  font-size: 1.5em;
+}
+
+.wink-content :where(h3) {
+  font-size: 1.25em;
+}
+
+.wink-content :where(h4, h5, h6) {
+  font-size: 1em;
+}
+
+.wink-content :where(ul) {
+  padding-left: 1.5em;
+  list-style: disc;
+}
+
+.wink-content :where(ol) {
+  padding-left: 1.5em;
+  list-style: decimal;
+}
+
+.wink-content :where(li > p) {
+  margin: 0;
+}
+
+.wink-content :where(ul[data-type="taskList"]) {
+  padding-left: 0;
+  list-style: none;
+}
+
+.wink-content :where(ul[data-type="taskList"] > li) {
+  display: flex;
+  gap: 0.5em;
+}
+
+.wink-content :where(ul[data-type="taskList"] > li > div) {
+  flex: 1;
+  min-width: 0;
+}
+
+.wink-content :where(ul[data-type="taskList"] p) {
+  margin: 0;
+}
+
+.wink-content :where(table) {
+  width: 100%;
+  margin: 0 0 0.75em;
+  border-collapse: collapse;
+}
+
+.wink-content :where(th, td) {
+  padding: 0.4em 0.6em;
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  text-align: left;
+  vertical-align: top;
+}
+
+.wink-content :where(th) {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+
+.wink-content :where(th > p, td > p) {
+  margin: 0;
+}
+
+.wink-content :where(blockquote) {
+  padding-left: 1em;
+  border-left: 3px solid color-mix(in srgb, currentColor 25%, transparent);
+}
+
+.wink-content :where(code, pre) {
+  border-radius: 4px;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 0.92em;
+}
+
+.wink-content :where(code) {
+  padding: 0.12em 0.3em;
+}
+
+.wink-content :where(pre) {
+  padding: 0.8em 1em;
+  overflow-x: auto;
+}
+
+.wink-content :where(pre code) {
+  padding: 0;
+  background: none;
+  font-size: 1em;
+}
+
+.wink-content :where(hr) {
+  height: 0;
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+}
+
+.wink-content :where(a) {
+  color: var(--wink-accent, light-dark(#1d4ed8, #93b4ff));
+  text-decoration: underline;
+}
+
+.wink-content :where(.wink-image) {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.wink-content :where(.wink-image[data-align="center"]) {
+  margin-inline: auto;
+}
+
+.wink-content :where(.wink-image[data-align="right"]) {
+  margin-left: auto;
+}
+
+.wink-content :where(.wink-mention, .wink-hashtag) {
+  padding: 0 0.2em;
+  border-radius: 4px;
+  background: color-mix(
+    in srgb,
+    var(--wink-accent, light-dark(#1d4ed8, #93b4ff)) 13%,
+    transparent
+  );
+  color: var(--wink-accent, light-dark(#1d4ed8, #93b4ff));
+}
+
+/* Editing only: placeholder, images and the rules ProseMirror needs */
+
+.wink .ProseMirror {
+  position: relative;
+  white-space: pre-wrap;
+  white-space: break-spaces;
+  font-variant-ligatures: none;
+}
+
+.wink .ProseMirror [contenteditable="false"] {
+  white-space: normal;
+}
+
+.wink .ProseMirror pre {
+  white-space: pre-wrap;
+}
+
+.wink .ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  color: var(--_muted);
+  pointer-events: none;
+}
+
+.wink .ProseMirror .selectedCell {
+  background: color-mix(in srgb, var(--_accent) 16%, transparent);
+}
+
+.wink .ProseMirror .wink-locked {
+  border: 1px dashed var(--_border);
+  white-space: pre-wrap;
+}
+
+.wink .ProseMirror .wink-locked::before {
+  content: "Kept as it is. Edit it in the source view.";
+  display: block;
+  margin-bottom: 0.5em;
+  color: var(--_muted);
+  font: 13px/1.4 var(--wink-font, system-ui, sans-serif);
+}
+
+.wink .ProseMirror .wink-locked.ProseMirror-selectednode {
+  outline: 2px solid var(--_accent);
+}
+
+.wink .ProseMirror [data-resize-container] {
+  margin-bottom: 0.75em;
+}
+
+.wink .ProseMirror [data-resize-container]:has([data-align="center"]) {
+  justify-content: center;
+}
+
+.wink .ProseMirror [data-resize-container]:has([data-align="right"]) {
+  justify-content: flex-end;
+}
+
+.wink .ProseMirror .ProseMirror-selectednode .wink-image,
+.wink .ProseMirror .wink-image.ProseMirror-selectednode {
+  outline: 2px solid var(--_accent);
+}
+
+.wink .ProseMirror [data-resize-handle] {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--_background);
+  border-radius: 50%;
+  background: var(--_accent);
+  cursor: nwse-resize;
+  opacity: 0;
+}
+
+.wink .ProseMirror :is([data-resize-container]:hover, .ProseMirror-selectednode) [data-resize-handle] {
+  opacity: 1;
+}
+
+.wink[data-editable="false"] [data-resize-handle] {
+  display: none;
+}
+
+.wink .ProseMirror img.ProseMirror-separator {
+  display: inline !important;
+  width: 0 !important;
+  height: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+}
+
+.wink .ProseMirror-gapcursor {
+  display: none;
+  position: absolute;
+  margin: 0;
+  pointer-events: none;
+}
+
+.wink .ProseMirror-gapcursor::after {
+  content: "";
+  display: block;
+  position: absolute;
+  top: -2px;
+  width: 20px;
+  border-top: 1px solid currentColor;
+}
+
+.wink .ProseMirror-focused .ProseMirror-gapcursor {
+  display: block;
+}
+
+.wink .ProseMirror-hideselection *::selection {
+  background: transparent;
+}
+
+.wink .ProseMirror-hideselection * {
+  caret-color: transparent;
+}

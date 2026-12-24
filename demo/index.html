@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Wink in plain JavaScript</title>
+    <link rel="stylesheet" href="/dist/wink.css" />
+    <style>
+      body {
+        max-width: 760px;
+        margin: 40px auto;
+        padding: 0 16px;
+        font-family: system-ui, sans-serif;
+      }
+      pre {
+        white-space: pre-wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Wink in plain JavaScript</h1>
+    <ul>
+      <li>This page has no framework. <a href="/demo/react/">See the React demo.</a></li>
+      <li><a href="/demo/markdown.html">See Markdown mode.</a></li>
+    </ul>
+    <div id="editor"></div>
+    <h2>HTML</h2>
+    <pre id="output"></pre>
+
+    <script type="module">
+      import { createWink } from "/dist/wink.browser.js";
+
+      const people = [
+        { handle: "ada", label: "Ada Lovelace" },
+        { handle: "alan", label: "Alan Turing" },
+        { handle: "grace", label: "Grace Hopper" },
+      ];
+      const output = document.querySelector("#output");
+
+      createWink(document.querySelector("#editor"), {
+        content: "<p>Hello from Wink. Type <strong>@</strong> to mention someone.</p>",
+        mentions: {
+          suggest: (query) =>
+            people.filter(({ handle }) => handle.startsWith(query.toLowerCase())),
+        },
+        hashtags: true,
+        // A real site would store the file and return its address.
+        onImageUpload: async (file) => URL.createObjectURL(file),
+        onChange: (html) => {
+          output.textContent = html;
+        },
+      });
+    </script>
+  </body>
+</html>

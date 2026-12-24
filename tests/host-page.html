@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Host page</title>
+    <link rel="stylesheet" href="/dist/wink.css" />
+  </head>
+  <body>
+    <h1>Host heading</h1>
+    <ul>
+      <li>Host bullet</li>
+    </ul>
+    <form id="host-form">
+      <div id="editor"></div>
+    </form>
+    <script type="module">
+      import { createWink } from "@ampnet/wink-wysiwyg";
+      window.createWink = createWink;
+    </script>
+  </body>
+</html>
