@@ -40,10 +40,8 @@ export function createMentions(
         ...(this.parent?.() ?? []),
         new Plugin({
           props: {
-            handleDOMEvents: {
-              click: (_view, event) =>
-                handleTagClick(event, className, attribute, onClick),
-            },
+            handleClick: (_view, _position, event) =>
+              handleTagClick(event, className, attribute, onClick),
           },
         }),
       ];
@@ -68,10 +66,22 @@ export function createMentions(
             }
           },
           command: ({ editor, range, props }) => {
+            // The range stops at the cursor, which may be in the middle of a mention.
+            const $cursor = editor.state.doc.resolve(range.to);
+            const after = $cursor.parent.textBetween(
+              $cursor.parentOffset,
+              $cursor.parent.content.size,
+              undefined,
+              "\ufffc",
+            );
+            const rest = /^[\p{L}\p{N}_.-]*[\p{L}\p{N}_]/u.exec(after)?.[0] ?? "";
             editor
               .chain()
               .focus()
-              .insertContentAt(range, { type: "text", text: `@${props.handle} ` })
+              .insertContentAt(
+                { from: range.from, to: range.to + rest.length },
+                { type: "text", text: `@${props.handle} ` },
+              )
               .run();
           },
           render: createSuggestionList,

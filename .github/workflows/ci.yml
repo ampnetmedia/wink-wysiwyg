@@ -40,8 +40,8 @@ jobs:
       - name: Run type checking
         run: npm run type-check
 
-      - name: Install the test browser
-        run: npx playwright install --with-deps chromium
+      - name: Install the test browsers
+        run: npx playwright install --with-deps
 
       - name: Run tests
         run: npm test
