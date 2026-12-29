@@ -1,3 +1,5 @@
+<img src="https://raw.githubusercontent.com/ampnetmedia/wink-wysiwyg/main/logo/wink.png" alt="Wink logo: a winking face with a text cursor for one eye" width="96" height="96">
+
 # Wink
 
 A rich text editor that drops into any JavaScript app: plain JavaScript, React,

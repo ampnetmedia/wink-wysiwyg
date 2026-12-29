@@ -11,6 +11,8 @@ This repo is public: nothing private goes in it.
 - `src/formats/`: how the document is read and stored, as HTML or Markdown
 - `src/wink.css`: plain CSS, copied to `dist/` as is
 - `demo/`, `tests/`: both load the built package
+- `logo/`: for the README and other sites. `wink-small.svg` is for 32 pixels and under. The
+  logo never goes in the editor, which has to blend into other people's sites.
 
 ## Commands
 
