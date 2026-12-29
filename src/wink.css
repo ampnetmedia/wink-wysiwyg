@@ -266,8 +266,9 @@
   box-shadow: 0 6px 20px rgb(0 0 0 / 0.16);
 }
 
-.wink-suggestions[hidden] {
-  display: none;
+/* Not "display: none", which would make Tiptap place the list wrongly. */
+.wink-suggestions:empty {
+  visibility: hidden;
 }
 
 .wink-suggestion {

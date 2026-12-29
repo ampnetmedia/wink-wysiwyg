@@ -44,6 +44,47 @@ test("a mention can be picked with the mouse, and clicked later", async ({ page 
   expect(await getCalls(page)).toEqual(["ada"]);
 });
 
+test("the list opens by the cursor, far down a long page", async ({ page }) => {
+  const textbox = await openEditor(page, withPeople);
+  await page.evaluate(() => {
+    document.body.style.paddingBlock = "3000px";
+    // Record every place the list is shown, including for a single frame.
+    const record = () => {
+      const list = document.querySelector<HTMLElement>(".wink-suggestions");
+      if (list && getComputedStyle(list).visibility === "visible") {
+        window.calls.push(Math.round(list.getBoundingClientRect().top));
+      }
+      requestAnimationFrame(record);
+    };
+    record();
+  });
+  await textbox.click();
+  const scrollBefore = await page.evaluate(() => window.scrollY);
+  await page.keyboard.type("hi @al");
+  await expect(page.getByRole("listbox").getByRole("option")).toHaveCount(1);
+  await expect(page.getByRole("listbox")).toBeInViewport({ ratio: 1 });
+  expect(await page.evaluate(() => window.scrollY)).toBe(scrollBefore);
+  expect(new Set(await getCalls(page)).size).toBe(1);
+});
+
+test("the arrow keys scroll a long list to the selected person", async ({ page }) => {
+  const textbox = await openEditor(page, () => ({
+    mentions: {
+      suggest: () => Array.from({ length: 30 }, (_, index) => ({ handle: `person${index}` })),
+    },
+  }));
+  await textbox.click();
+  await page.keyboard.type("@");
+  const selected = page.getByRole("listbox").getByRole("option", { selected: true });
+  await expect(selected).toHaveText("@person0");
+  await page.keyboard.press("ArrowUp");
+  await expect(selected).toHaveText("@person29");
+  await expect(selected).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press("ArrowDown");
+  await expect(selected).toHaveText("@person0");
+  await expect(selected).toBeInViewport({ ratio: 1 });
+});
+
 test("a mention can be clicked while the cursor is in it", async ({ page }) => {
   await openEditor(page, () => ({
     content: "<p>hi @ada</p>",
