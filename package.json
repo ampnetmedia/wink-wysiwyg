@@ -1,6 +1,6 @@
 {
   "name": "@ampnet/wink-wysiwyg",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "A rich text editor that drops into any JavaScript app: vanilla, React, Next.js or TanStack.",
   "type": "module",
   "exports": {

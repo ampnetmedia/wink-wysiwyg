@@ -21,7 +21,7 @@ export function createSuggestionList() {
       option.setAttribute("aria-selected", String(optionIndex === index));
     });
     const active = list.children[index];
-    active?.scrollIntoView({ block: "nearest" });
+    if (active) scrollListTo(active);
 
     const textbox = props.editor.view.dom;
     if (active) {
@@ -30,6 +30,15 @@ export function createSuggestionList() {
     } else {
       clearTextboxLinks();
     }
+  }
+
+  /** Unlike scrollIntoView, this never moves the page. The list may not be in place yet. */
+  function scrollListTo(option: Element) {
+    const { top, bottom } = option.getBoundingClientRect();
+    const visibleTop = list.getBoundingClientRect().top + list.clientTop;
+    const visibleBottom = visibleTop + list.clientHeight;
+    if (top < visibleTop) list.scrollTop -= visibleTop - top;
+    else if (bottom > visibleBottom) list.scrollTop += bottom - visibleBottom;
   }
 
   function clearTextboxLinks() {
@@ -57,7 +66,6 @@ export function createSuggestionList() {
 
   function update(nextProps: Props) {
     props = nextProps;
-    list.hidden = props.items.length === 0;
     list.replaceChildren(...props.items.map(createOption));
     setActive(0);
   }
