@@ -64,9 +64,10 @@ test("copying gives valid HTML", async ({ page }) => {
   await page.keyboard.press("ControlOrMeta+a");
   const html = await page.evaluate(() => {
     const clipboardData = new DataTransfer();
-    window.wink.editor.view.dom.dispatchEvent(
-      new ClipboardEvent("copy", { clipboardData, bubbles: true, cancelable: true }),
-    );
+    const event = new ClipboardEvent("copy", { bubbles: true, cancelable: true });
+    // Firefox ignores the clipboardData passed to the constructor.
+    Object.defineProperty(event, "clipboardData", { value: clipboardData });
+    window.wink.editor.view.dom.dispatchEvent(event);
     return clipboardData.getData("text/html");
   });
   expect(html).toContain("Hello <strong>bold</strong> world</p>");

@@ -44,6 +44,31 @@ test("a mention can be picked with the mouse, and clicked later", async ({ page 
   expect(await getCalls(page)).toEqual(["ada"]);
 });
 
+test("a mention can be clicked while the cursor is in it", async ({ page }) => {
+  await openEditor(page, () => ({
+    content: "<p>hi @ada</p>",
+    mentions: {
+      suggest: () => [{ handle: "ada" }],
+      onClick: (handle) => void window.calls.push(handle),
+    },
+  }));
+  await page.evaluate(() => window.wink.editor.commands.focus("end"));
+  await expect(page.getByRole("listbox")).toBeVisible();
+  await page.locator(".wink-mention").click();
+  expect(await getCalls(page)).toEqual(["ada"]);
+});
+
+test("picking a person inside a mention replaces all of it", async ({ page }) => {
+  await openEditor(page, () => ({
+    content: "<p>ask @ada-b. Thanks</p>",
+    mentions: { suggest: () => [{ handle: "alan" }] },
+  }));
+  // Between "@a" and "da-b".
+  await page.evaluate(() => window.wink.editor.commands.focus(7));
+  await page.getByRole("option", { name: "alan" }).click();
+  await expect(page.getByRole("textbox")).toHaveText("ask @alan . Thanks");
+});
+
 test("Escape closes the list and keeps the text", async ({ page }) => {
   const textbox = await openEditor(page, withPeople);
   await textbox.click();

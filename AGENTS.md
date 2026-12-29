@@ -30,4 +30,7 @@ not notice changes in `dist/`.
 - Scope every CSS rule to a `wink-` class. No resets and no Tailwind.
 - Importing the package must not touch `window` or `document`, so it can load on a server.
 - Fix a bug with a browser test that fails first. Test through `createWink` or `WinkEditor`.
-- Merging to `main` publishes to npm when the version in `package.json` is new.
+- Tests run in Chromium, Firefox and WebKit (Safari's engine). For one: `npm test -- --project firefox`.
+- React to clicks with ProseMirror's `handleClick`. A redraw can swallow the DOM `click` event.
+- Merging to `main` publishes to npm when the version in `package.json` is new. It signs in
+  as a trusted publisher, which is set on npmjs.com, so there is no npm token.

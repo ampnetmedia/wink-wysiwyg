@@ -134,14 +134,19 @@ export function createTagHighlight(config: TagHighlightConfig) {
   });
 }
 
-/** Call `onClick` with the tag's value when the reader clicks a highlighted tag. */
+/**
+ * Call `onClick` with the tag's value when the reader clicks a highlighted tag.
+ *
+ * Use this from ProseMirror's `handleClick`, not a DOM click listener. Moving the cursor
+ * can redraw the tag between press and release, and then the browser sends no click.
+ */
 export function handleTagClick(
-  event: Event,
+  event: MouseEvent,
   className: string,
   attribute: string,
   onClick: ((value: string) => void) | undefined,
 ): void {
-  if (!onClick || !(event.target instanceof Element)) return;
+  if (!onClick || event.button !== 0 || !(event.target instanceof Element)) return;
   const value = event.target.closest(`.${className}`)?.getAttribute(attribute);
   if (value) onClick(value);
 }

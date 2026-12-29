@@ -202,7 +202,7 @@ Needs Node 22 or newer.
 
 ```bash
 npm install
-npx playwright install chromium
+npx playwright install
 npm run dev         # demos at /demo/, /demo/markdown.html and /demo/react/, using the last build
 npm run build
 npm test            # builds, then runs the browser tests

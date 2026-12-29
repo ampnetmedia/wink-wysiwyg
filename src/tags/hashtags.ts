@@ -22,10 +22,8 @@ export function createHashtags({ onClick }: HashtagOptions) {
         ...(this.parent?.() ?? []),
         new Plugin({
           props: {
-            handleDOMEvents: {
-              click: (_view, event) =>
-                handleTagClick(event, className, attribute, onClick),
-            },
+            handleClick: (_view, _position, event) =>
+              handleTagClick(event, className, attribute, onClick),
           },
         }),
       ];

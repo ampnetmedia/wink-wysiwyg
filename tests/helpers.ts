@@ -68,6 +68,8 @@ export function sendData(
               bubbles: true,
               cancelable: true,
             });
+      // Firefox ignores the clipboardData passed to the constructor.
+      if (type === "paste") Object.defineProperty(event, "clipboardData", { value: transfer });
       target.dispatchEvent(event);
       return event.defaultPrevented;
     },

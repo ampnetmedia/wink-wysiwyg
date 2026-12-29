@@ -5,10 +5,8 @@ on:
     branches: [main]
 
 permissions:
-  contents: read
-  pull-requests: write
-  issues: write
-  packages: write
+  contents: write # create the GitHub release
+  id-token: write # sign in to npm. See "Trusted publisher" in the package settings on npmjs.com
 
 jobs:
   publish:
@@ -26,7 +24,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "24" # its npm supports trusted publishing
           registry-url: "https://registry.npmjs.org"
           cache: "npm"
           cache-dependency-path: "package-lock.json"
@@ -53,48 +51,14 @@ jobs:
             echo "should-publish=true" >> $GITHUB_OUTPUT
           fi
 
-      - name: Verify NPM Authentication
-        if: steps.version-check.outputs.should-publish == 'true'
-        run: |
-          echo "Verifying NPM authentication..."
-          npm whoami
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-
       - name: Publish to NPM
         if: steps.version-check.outputs.should-publish == 'true'
-        run: |
-          echo "Publishing to npm..."
-          npm publish --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --access public
 
       - name: Create GitHub Release
         if: steps.version-check.outputs.should-publish == 'true'
-        uses: actions/create-release@v1
+        run: |
+          gh release create "v$VERSION" --target "$GITHUB_SHA" --title "v$VERSION" --generate-notes
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          tag_name: v${{ steps.version-check.outputs.current-version }}
-          release_name: Release v${{ steps.version-check.outputs.current-version }}
-          body: |
-            ## What's New in v${{ steps.version-check.outputs.current-version }}
-
-            ### Installation
-            ```bash
-            npm install @ampnet/wink-wysiwyg@${{ steps.version-check.outputs.current-version }}
-            ```
-
-            ### Usage
-            ```tsx
-            import { WinkEditor } from "@ampnet/wink-wysiwyg/react";
-            import "@ampnet/wink-wysiwyg/style.css";
-
-            <WinkEditor value={html} onChange={setHtml} />
-            ```
-
-            ### Package Details
-            - **NPM**: https://www.npmjs.com/package/@ampnet/wink-wysiwyg
-            - **Documentation**: https://github.com/ampnetmedia/wink-wysiwyg#readme
-          draft: false
-          prerelease: false
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version-check.outputs.current-version }}
